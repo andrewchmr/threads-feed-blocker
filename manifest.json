@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Threads Feed Blocker",
+  "version": "0.1.0",
+  "description": "Hide the Threads feed, keep only the composer. Post, don't scroll.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://*.threads.com/*",
+    "*://*.threads.net/*"
+  ],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Threads Feed Blocker",
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.threads.com/*", "*://*.threads.net/*"],
+      "run_at": "document_start",
+      "css": ["src/inject.css"],
+      "js": ["src/content.js"]
+    }
+  ]
+}

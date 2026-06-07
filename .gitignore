@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Editor/OS noise
+*.swp
+*~
+Thumbs.db
+
+# Build output (none yet; reserved for a future TypeScript migration)
+dist/
+node_modules/

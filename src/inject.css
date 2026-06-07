@@ -1,0 +1,121 @@
+/* Threads Feed Blocker - hiding rules keyed off a marker attribute.
+ *
+ * Strategy (see plan §3): JS decides WHAT to hide by stamping
+ * [data-tfb-hidden="true"] on the feed container. CSS decides HOW - instantly,
+ * at document_start, with no layout thrash or flash of feed content.
+ *
+ * Global kill-switch: when the extension is OFF, content.js adds `.tfb-off` to
+ * <html> and every rule below no-ops. Default (no class) = ON. */
+
+html:not(.tfb-off) [data-tfb-hidden="true"] {
+  display: none !important;
+}
+
+/* Instant loader suppression. Our marker-based hide is content-driven - it can't
+ * fire until the feed's post links exist - so without this, Threads' loading
+ * spinner flashes before the feed is found and hidden. content.js adds
+ * .tfb-feed-route to <html> synchronously at document_start (before the async
+ * storage read), so this kills the spinner before first paint.
+ *
+ * Anchor: Meta tags loading spinners with data-visualcompletion="loading-state"
+ * across FB/IG/Threads (stable, semantic). role="progressbar" is the ARIA
+ * fallback. Scoped to the feed route so composer/other spinners are untouched. */
+html.tfb-feed-route:not(.tfb-off) [data-visualcompletion="loading-state"],
+html.tfb-feed-route:not(.tfb-off) [role="progressbar"] {
+  display: none !important;
+}
+
+/* NOTE: the composer dialog is protected in JS (content.js never marks a
+ * container that holds a [role="dialog"]). We can't do it in CSS - a display:none
+ * ancestor removes its entire subtree from rendering, so no descendant rule can
+ * "un-hide" a modal that mounted inside a hidden feed container. */
+
+/* "Focus mode" placeholder injected by content.js in place of the feed, so the
+ * page reads as an intentional, designed empty state rather than broken. It rises
+ * gently into view; colors inherit so it works in light and dark mode. */
+.tfb-placeholder {
+  max-width: 420px;
+  margin: 16vh auto 48px;
+  padding: 28px 24px;
+  text-align: center;
+  line-height: 1.5;
+  color: inherit;
+  animation: tfb-rise 0.5s ease-out both;
+}
+
+/* Feather icon nested in a softly pulsing halo, so the empty state "shines". */
+.tfb-iconwrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 18px;
+}
+
+.tfb-iconwrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(99, 140, 255, 0.3),
+    rgba(99, 140, 255, 0) 68%
+  );
+  animation: tfb-pulse 3.6s ease-in-out infinite;
+}
+
+.tfb-icon {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 5px rgba(127, 127, 127, 0.35));
+}
+
+.tfb-placeholder strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  opacity: 0.95;
+}
+
+.tfb-placeholder .tfb-sub {
+  display: block;
+  font-size: 15px;
+  opacity: 0.55;
+}
+
+@keyframes tfb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tfb-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tfb-placeholder,
+  .tfb-iconwrap::before {
+    animation: none;
+  }
+}
